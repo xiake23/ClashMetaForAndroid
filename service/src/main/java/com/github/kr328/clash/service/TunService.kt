@@ -9,6 +9,7 @@ import android.os.Build
 import com.github.kr328.clash.common.compat.pendingIntentFlags
 import com.github.kr328.clash.common.constants.Components
 import com.github.kr328.clash.common.log.Log
+import com.github.kr328.clash.service.VpnDiagnostics.Event
 import com.github.kr328.clash.service.clash.clashRuntime
 import com.github.kr328.clash.service.clash.module.*
 import com.github.kr328.clash.service.model.AccessControlMode
@@ -49,9 +50,11 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
             while (isActive) {
                 val quit = select<Boolean> {
                     close.onEvent {
+                        VpnDiagnostics.record(self, Event.REQUEST_CLOSE)
                         true
                     }
                     config.onEvent {
+                        VpnDiagnostics.record(self, Event.CONFIG_ERROR)
                         reason = it.message
 
                         true
@@ -68,6 +71,7 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
                 if (quit) break
             }
         } catch (e: Exception) {
+            VpnDiagnostics.record(self, Event.RUNTIME_EXCEPTION, e)
             Log.e("Create clash runtime: ${e.message}", e)
 
             reason = e.message
@@ -82,9 +86,12 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
 
     override fun onCreate() {
         super.onCreate()
+        VpnDiagnostics.record(this, Event.CREATE)
 
-        if (StatusProvider.serviceRunning)
+        if (StatusProvider.serviceRunning) {
+            VpnDiagnostics.record(this, Event.ALREADY_RUNNING)
             return stopSelf()
+        }
 
         StatusProvider.serviceRunning = true
 
@@ -100,7 +107,13 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
         return super.onStartCommand(intent, flags, startId)
     }
 
+    override fun onRevoke() {
+        VpnDiagnostics.record(this, Event.REVOKE)
+        super.onRevoke()
+    }
+
     override fun onDestroy() {
+        VpnDiagnostics.record(this, Event.DESTROY)
         TunModule.requestStop()
 
         StatusProvider.serviceRunning = false
@@ -225,6 +238,7 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
             )
         }
 
+        VpnDiagnostics.record(self, Event.ESTABLISHED)
         attach(device)
     }
 

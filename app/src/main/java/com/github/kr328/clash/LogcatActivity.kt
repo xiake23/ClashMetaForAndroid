@@ -176,6 +176,7 @@ class LogcatActivity : BaseActivity<LogcatDesign>() {
 
                             it.writeMessage(msg)
                         }
+                        it.writeVpnDiagnostics()
                     }
                 }
             }
