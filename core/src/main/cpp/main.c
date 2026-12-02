@@ -215,27 +215,52 @@ Java_com_github_kr328_clash_core_bridge_Bridge_nativePatchSelector(JNIEnv *env, 
 
 JNIEXPORT void JNICALL
 Java_com_github_kr328_clash_core_bridge_Bridge_nativeLoad(JNIEnv *env, jobject thiz,
-                                                          jobject completable, jstring path) {
+                                                          jobject completable, jstring path,
+                                                          jstring extensions, jboolean validate_only,
+                                                          jstring applied_yaml) {
     TRACE_METHOD();
 
     jobject _completable = new_global(completable);
     scoped_string _path = get_string(path);
 
-    load(_completable, _path);
+    scoped_string _extensions = get_string(extensions);
+    scoped_string _applied_yaml = applied_yaml ? get_string(applied_yaml) : NULL;
+    load(_completable, _path, _extensions, validate_only, _applied_yaml);
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_github_kr328_clash_core_bridge_Bridge_nativeWriteEffectiveYaml(JNIEnv *env, jobject thiz,
+                                                                       jstring path, jstring extensions,
+                                                                       jstring output) {
+    scoped_string _path = get_string(path);
+    scoped_string _extensions = get_string(extensions);
+    scoped_string _output = get_string(output);
+    scoped_string error = writeEffectiveYaml(_path, _extensions, _output);
+    return error ? new_string(error) : NULL;
 }
 
 JNIEXPORT void JNICALL
 Java_com_github_kr328_clash_core_bridge_Bridge_nativeFetchAndValid(JNIEnv *env, jobject thiz,
                                                                     jobject callback,
                                                                     jstring path,
-                                                                    jstring url, jboolean force) {
+                                                                    jstring url, jboolean force,
+                                                                    jstring extensions) {
     TRACE_METHOD();
 
     jobject _completable = new_global(callback);
     scoped_string _path = get_string(path);
     scoped_string _url = get_string(url);
 
-    fetchAndValid(_completable, _path, _url, force);
+    scoped_string _extensions = get_string(extensions);
+    fetchAndValid(_completable, _path, _url, force, _extensions);
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_github_kr328_clash_core_bridge_Bridge_nativeValidateExtensionSource(JNIEnv *env, jobject thiz,
+                                                                              jstring content, jboolean script) {
+    scoped_string source = get_string(content);
+    scoped_string error = validateExtensionSource(source, script);
+    return error ? new_string(error) : NULL;
 }
 
 JNIEXPORT void JNICALL

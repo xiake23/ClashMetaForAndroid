@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extension_global_yaml">Cấu hình phần mở rộng toàn cục</string>
+    <string name="extension_global_js">Tập lệnh mở rộng toàn cục</string>
+    <string name="extension_subscription_yaml">Cấu hình mở rộng của gói đăng ký</string>
+    <string name="extension_subscription_js">Tập lệnh mở rộng của gói đăng ký</string>
+    <string name="extension_yaml_help">Hợp nhất cấu hình bằng YAML.</string>
+    <string name="extension_js_help">JavaScript: function main(config, profileName) { return config; }</string>
+    <string name="extension_precedence_hint">Các thiết lập do ứng dụng quản lý được ưu tiên. Để trống để tắt.</string>
+    <string name="extension_load_error">Không thể tải phần mở rộng: %1$s</string>
+    <string name="extension_save_error">Không thể lưu phần mở rộng: %1$s</string>
+    <string name="extension_too_long">Nhập tối đa 131.072 đơn vị mã UTF-16.</string>
+    <string name="extension_existing_hint">Thay đổi được áp dụng cho cấu hình này ngay khi lưu.</string>
+    <string name="extension_draft_hint">Phần mở rộng sẽ được lưu hoặc hủy cùng bản nháp.</string>
+    <string name="extension_imported">Đã nhập phần mở rộng</string>
+    <string name="extension_import_error">Không thể nhập: %1$s</string>
+    <string name="extension_export_error">Không thể xuất: %1$s</string>
+    <string name="extension_invalid_utf8">Phần mở rộng phải là văn bản UTF-8 hợp lệ.</string>
+    <string name="view_effective_subscription">Xem nội dung đăng ký sau khi hợp nhất</string>
+    <string name="no_yaml_viewer">Hãy cài ứng dụng đọc văn bản để mở tệp YAML.</string>
+</resources>

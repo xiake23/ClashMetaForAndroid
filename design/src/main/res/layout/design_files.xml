@@ -8,9 +8,6 @@
         <variable
             name="currentInBaseDir"
             type="boolean" />
-        <variable
-            name="configurationEditable"
-            type="boolean" />
 
         <import type="android.view.View" />
     </data>

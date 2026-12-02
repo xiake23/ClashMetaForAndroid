@@ -137,6 +137,7 @@ object Clash {
         path: File,
         url: String,
         force: Boolean,
+        extensions: ProfileExtensions,
         reportStatus: (FetchStatus) -> Unit
     ): CompletableDeferred<Unit> {
         return CompletableDeferred<Unit>().apply {
@@ -160,15 +161,39 @@ object Clash {
                 },
                 path.absolutePath,
                 url,
-                force
+                force,
+                Json.encodeToString(ProfileExtensions.serializer(), extensions)
             )
         }
     }
 
-    fun load(path: File): CompletableDeferred<Unit> {
+    fun load(
+        path: File,
+        extensions: ProfileExtensions,
+        validateOnly: Boolean = false,
+        appliedYaml: File? = null
+    ): CompletableDeferred<Unit> {
         return CompletableDeferred<Unit>().apply {
-            Bridge.nativeLoad(this, path.absolutePath)
+            Bridge.nativeLoad(
+                this,
+                path.absolutePath,
+                Json.encodeToString(ProfileExtensions.serializer(), extensions),
+                validateOnly,
+                appliedYaml?.absolutePath
+            )
         }
+    }
+
+    fun writeEffectiveYaml(path: File, extensions: ProfileExtensions, output: File) {
+        Bridge.nativeWriteEffectiveYaml(
+            path.absolutePath,
+            Json.encodeToString(ProfileExtensions.serializer(), extensions),
+            output.absolutePath
+        )?.let { throw ClashException(it) }
+    }
+
+    fun validateExtensionSource(content: String, script: Boolean) {
+        Bridge.nativeValidateExtensionSource(content, script)?.let { throw ClashException(it) }
     }
 
     fun queryProviders(): List<Provider> {

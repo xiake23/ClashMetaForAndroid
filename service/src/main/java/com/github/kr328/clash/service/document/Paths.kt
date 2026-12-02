@@ -4,6 +4,7 @@ import java.util.*
 
 object Paths {
     const val CONFIGURATION_ID = "config.yaml"
+    const val EFFECTIVE_YAML_ID = "effective.yaml"
     const val PROVIDERS_ID = "providers"
 
     fun resolve(path: String): Path {
@@ -24,6 +25,7 @@ object Paths {
                 uuid = UUID.fromString(segments[0]),
                 scope = when (segments[1]) {
                     CONFIGURATION_ID -> Path.Scope.Configuration
+                    EFFECTIVE_YAML_ID -> Path.Scope.EffectiveYaml
                     PROVIDERS_ID -> Path.Scope.Providers
                     else -> throw IllegalArgumentException("unknown scope ${segments[1]}")
                 },

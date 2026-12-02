@@ -18,6 +18,7 @@ import (
 
 	"github.com/metacubex/mihomo/adapter/provider"
 	clashHttp "github.com/metacubex/mihomo/component/http"
+	"github.com/metacubex/mihomo/config"
 	RB "github.com/metacubex/mihomo/rules/bundle"
 )
 
@@ -152,6 +153,7 @@ func FetchAndValid(
 	path string,
 	url string,
 	force bool,
+	extensions Extensions,
 	reportStatus func(string),
 ) error {
 	configPath := P.Join(path, "config.yaml")
@@ -181,7 +183,7 @@ func FetchAndValid(
 
 	defer runtime.GC()
 
-	rawCfg, err := UnmarshalAndPatch(path)
+	rawCfg, err := UnmarshalAndPatch(path, extensions)
 	if err != nil {
 		return err
 	}
@@ -247,6 +249,19 @@ func FetchAndValid(
 
 	reportStatus(string(bytes))
 
+	return validateRaw(rawCfg)
+}
+
+// Validate builds the candidate profile without changing the configuration applied to the hub.
+func Validate(path string, extensions Extensions) error {
+	rawCfg, err := UnmarshalAndPatch(path, extensions)
+	if err != nil {
+		return err
+	}
+	return validateRaw(rawCfg)
+}
+
+func validateRaw(rawCfg *config.RawConfig) error {
 	cfg, err := Parse(rawCfg)
 	if err != nil {
 		return err

@@ -14,9 +14,6 @@
         <variable
             name="currentInBase"
             type="boolean" />
-        <variable
-            name="configurationEditable"
-            type="boolean" />
 
         <import type="android.view.View" />
     </data>
@@ -30,7 +27,7 @@
             android:layout_height="match_parent"
             android:onClick="@{() -> master.requestImport(self, file)}"
             android:padding="@dimen/bottom_sheet_menu_items_padding"
-            android:visibility="@{!file.isDirectory &amp;&amp; (!currentInBase || configurationEditable) ? View.VISIBLE : View.GONE}"
+            android:visibility="@{!file.isDirectory &amp;&amp; file.writable ? View.VISIBLE : View.GONE}"
             app:icon="@drawable/ic_baseline_get_app"
             app:text="@string/import_" />
 
@@ -39,7 +36,7 @@
             android:layout_height="match_parent"
             android:onClick="@{() -> master.requestExport(self, file)}"
             android:padding="@dimen/bottom_sheet_menu_items_padding"
-            android:visibility="@{!file.isDirectory &amp;&amp; file.size > 0 ? View.VISIBLE : View.GONE}"
+            android:visibility="@{!file.isDirectory &amp;&amp; file.size != 0 ? View.VISIBLE : View.GONE}"
             app:icon="@drawable/ic_baseline_publish"
             app:text="@string/export" />
 

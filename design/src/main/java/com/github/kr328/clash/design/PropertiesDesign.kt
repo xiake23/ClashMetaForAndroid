@@ -19,6 +19,7 @@ import kotlin.coroutines.resume
 
 class PropertiesDesign(context: Context) : Design<PropertiesDesign.Request>(context) {
     sealed class Request {
+        data class EditExtension(val script: Boolean) : Request()
         object Commit : Request()
         object BrowseFiles : Request()
     }
@@ -160,6 +161,10 @@ class PropertiesDesign(context: Context) : Design<PropertiesDesign.Request>(cont
 
     fun requestCommit() {
         requests.trySend(Request.Commit)
+    }
+
+    fun requestEditExtension(script: Boolean) {
+        requests.trySend(Request.EditExtension(script))
     }
 
     fun requestBrowseFiles() {

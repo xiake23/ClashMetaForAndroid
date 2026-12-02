@@ -16,6 +16,9 @@ import com.github.kr328.clash.common.constants.Intents
 import com.github.kr328.clash.common.util.intent
 import com.github.kr328.clash.common.util.ticker
 import com.github.kr328.clash.design.MainDesign
+import com.github.kr328.clash.design.util.showExceptionToast
+import com.github.kr328.clash.remote.FilesClient
+import com.github.kr328.clash.service.document.Path
 import com.github.kr328.clash.design.ui.ToastDuration
 import com.github.kr328.clash.util.startClashService
 import com.github.kr328.clash.util.stopClashService
@@ -62,6 +65,12 @@ class MainActivity : BaseActivity<MainDesign>() {
                             startActivity(ProxyActivity::class.intent)
                         MainDesign.Request.OpenProfiles ->
                             startActivity(ProfilesActivity::class.intent)
+                        MainDesign.Request.OpenGlobalYaml ->
+                            manageExtension(design, null, script = false)
+                        MainDesign.Request.OpenGlobalScript ->
+                            manageExtension(design, null, script = true)
+                        MainDesign.Request.OpenEffectiveSubscription ->
+                            design.openEffectiveSubscription()
                         MainDesign.Request.OpenProviders ->
                             startActivity(ProvidersActivity::class.intent)
                         MainDesign.Request.OpenLogs -> {
@@ -112,7 +121,19 @@ class MainActivity : BaseActivity<MainDesign>() {
         }
     }
 
-    private suspend fun MainDesign.startClash() {
+    private suspend fun MainDesign.openEffectiveSubscription() {
+        val active = selectedProfile() ?: return
+        val documentId = Path(active.uuid, Path.Scope.EffectiveYaml, null).toString()
+        try {
+            startActivity(FilesClient(this@MainActivity).viewIntent(documentId))
+        } catch (e: android.content.ActivityNotFoundException) {
+            showToast(DesignR.string.no_yaml_viewer, ToastDuration.Long)
+        } catch (e: SecurityException) {
+            showExceptionToast(e)
+        }
+    }
+
+    private suspend fun MainDesign.selectedProfile(): com.github.kr328.clash.service.model.Profile? {
         val active = withProfile { queryActive() }
 
         if (active == null || !active.imported) {
@@ -122,9 +143,13 @@ class MainActivity : BaseActivity<MainDesign>() {
                 }
             }
 
-            return
+            return null
         }
+        return active
+    }
 
+    private suspend fun MainDesign.startClash() {
+        selectedProfile() ?: return
         val vpnRequest = startClashService()
 
         try {

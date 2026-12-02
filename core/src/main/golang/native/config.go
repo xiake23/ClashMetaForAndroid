@@ -4,6 +4,7 @@ package main
 import "C"
 
 import (
+	"encoding/json"
 	"runtime"
 	"unsafe"
 
@@ -24,29 +25,55 @@ type ageKeyPair struct {
 }
 
 //export fetchAndValid
-func fetchAndValid(callback unsafe.Pointer, path, url C.c_string, force C.int) {
-	go func(path, url string, callback unsafe.Pointer) {
+func fetchAndValid(callback unsafe.Pointer, path, url C.c_string, force C.int, extensions C.c_string) {
+	go func(path, url, payload string) {
 		cb := &remoteValidCallback{callback: callback}
-
-		err := config.FetchAndValid(path, url, force != 0, cb.reportStatus)
+		var ext config.Extensions
+		err := json.Unmarshal([]byte(payload), &ext)
+		if err == nil {
+			err = config.FetchAndValid(path, url, force != 0, ext, cb.reportStatus)
+		}
 
 		C.fetch_complete(callback, marshalString(err))
 
 		C.release_object(callback)
 
 		runtime.GC()
-	}(C.GoString(path), C.GoString(url), callback)
+	}(C.GoString(path), C.GoString(url), C.GoString(extensions))
 }
 
 //export load
-func load(completable unsafe.Pointer, path C.c_string) {
-	go func(path string) {
-		C.complete(completable, marshalString(config.Load(path)))
+func load(completable unsafe.Pointer, path, extensions C.c_string, validateOnly C.int, appliedYaml C.c_string) {
+	go func(path, payload, output string) {
+		var ext config.Extensions
+		err := json.Unmarshal([]byte(payload), &ext)
+		if err == nil {
+			if validateOnly != 0 {
+				err = config.Validate(path, ext)
+			} else {
+				err = config.Load(path, ext, output)
+			}
+		}
+		C.complete(completable, marshalString(err))
 
 		C.release_object(completable)
 
 		runtime.GC()
-	}(C.GoString(path))
+	}(C.GoString(path), C.GoString(extensions), C.GoString(appliedYaml))
+}
+
+//export writeEffectiveYaml
+func writeEffectiveYaml(path, extensions, output C.c_string) *C.char {
+	var ext config.Extensions
+	if err := json.Unmarshal([]byte(C.GoString(extensions)), &ext); err != nil {
+		return marshalString(err)
+	}
+	return marshalString(config.WriteEffectiveYaml(C.GoString(path), ext, C.GoString(output)))
+}
+
+//export validateExtensionSource
+func validateExtensionSource(content C.c_string, script C.int) *C.char {
+	return marshalString(config.ValidateExtensionSource(C.GoString(content), script != 0))
 }
 
 //export readOverride

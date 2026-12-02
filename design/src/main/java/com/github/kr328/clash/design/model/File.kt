@@ -5,5 +5,6 @@ data class File(
     val name: String,
     val size: Long,
     val lastModified: Long,
-    val isDirectory: Boolean
+    val isDirectory: Boolean,
+    val writable: Boolean,
 )

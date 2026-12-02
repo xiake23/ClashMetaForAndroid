@@ -2,6 +2,7 @@ package com.github.kr328.clash.service.clash
 
 import com.github.kr328.clash.common.log.Log
 import com.github.kr328.clash.core.Clash
+import com.github.kr328.clash.service.ProfileProcessor
 import com.github.kr328.clash.service.clash.module.Module
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
@@ -28,8 +29,7 @@ fun CoroutineScope.clashRuntime(block: suspend ClashRuntimeScope.() -> Unit): Cl
                     try {
                         val modules = mutableListOf<Module<*>>()
 
-                        Clash.reset()
-                        Clash.clearOverride(Clash.OverrideSlot.Session)
+                        ProfileProcessor.resetRuntime()
 
                         val scope = object : ClashRuntimeScope {
                             override fun <E, T : Module<E>> install(module: T): T {
@@ -48,8 +48,7 @@ fun CoroutineScope.clashRuntime(block: suspend ClashRuntimeScope.() -> Unit): Cl
                         cancel()
                     } finally {
                         withContext(NonCancellable) {
-                            Clash.reset()
-                            Clash.clearOverride(Clash.OverrideSlot.Session)
+                            ProfileProcessor.resetRuntime()
 
                             Log.d("ClashRuntime: destroyed")
                         }

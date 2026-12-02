@@ -2,20 +2,14 @@
 
 package com.github.kr328.clash
 
-import android.Manifest
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
-import com.github.kr328.clash.common.util.grantPermissions
 import com.github.kr328.clash.common.util.ticker
 import com.github.kr328.clash.common.util.uuid
 import com.github.kr328.clash.design.FilesDesign
 import com.github.kr328.clash.design.util.showExceptionToast
 import com.github.kr328.clash.remote.FilesClient
-import com.github.kr328.clash.service.model.Profile
+import com.github.kr328.clash.service.document.Paths
 import com.github.kr328.clash.util.fileName
 import com.github.kr328.clash.util.withProfile
 import kotlinx.coroutines.isActive
@@ -26,14 +20,13 @@ import java.util.concurrent.TimeUnit
 class FilesActivity : BaseActivity<FilesDesign>() {
     override suspend fun main() {
         val uuid = intent.uuid ?: return finish()
-        val profile = withProfile { queryByUUID(uuid) } ?: return finish()
+        withProfile { queryByUUID(uuid) } ?: return finish()
         val root = uuid.toString()
 
         val design = FilesDesign(this)
         val client = FilesClient(this)
         val stack = Stack<String>()
 
-        design.configurationEditable = profile.type != Profile.Type.Url
         design.fetch(client, stack, root)
 
         setContentDesign(design)
@@ -66,10 +59,7 @@ class FilesActivity : BaseActivity<FilesDesign>() {
                             is FilesDesign.Request.OpenFile -> {
                                 startActivityForResult(
                                     ActivityResultContracts.StartActivityForResult(),
-                                    Intent(Intent.ACTION_VIEW).setDataAndType(
-                                        client.buildDocumentUri(it.file.id),
-                                        "text/plain"
-                                    ).grantPermissions()
+                                    client.viewIntent(it.file.id, it.file.writable)
                                 )
                             }
                             is FilesDesign.Request.DeleteFile -> {
@@ -130,9 +120,10 @@ class FilesActivity : BaseActivity<FilesDesign>() {
         val documentId = stack.lastOrNull() ?: root
         val files = if (stack.empty()) {
             val list = client.list(documentId)
-            val config = list.firstOrNull { it.id.endsWith("config.yaml") }
+            val config = list.firstOrNull { it.id == "$root/${Paths.CONFIGURATION_ID}" }
 
-            if (config == null || config.size > 0) list else listOf(config)
+            if (config == null || config.size > 0) list
+            else list.filter { it.id != "$root/${Paths.PROVIDERS_ID}" }
         } else {
             client.list(documentId)
         }

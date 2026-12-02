@@ -32,10 +32,19 @@ object Bridge {
         completable: FetchCallback,
         path: String,
         url: String,
-        force: Boolean
+        force: Boolean,
+        extensions: String
     )
 
-    external fun nativeLoad(completable: CompletableDeferred<Unit>, path: String)
+    external fun nativeLoad(
+        completable: CompletableDeferred<Unit>,
+        path: String,
+        extensions: String,
+        validateOnly: Boolean,
+        appliedYaml: String?
+    )
+    external fun nativeWriteEffectiveYaml(path: String, extensions: String, output: String): String?
+    external fun nativeValidateExtensionSource(content: String, script: Boolean): String?
     external fun nativeQueryProviders(): String
     external fun nativeUpdateProvider(
         completable: CompletableDeferred<Unit>,

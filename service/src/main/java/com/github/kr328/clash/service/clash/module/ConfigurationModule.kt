@@ -4,12 +4,13 @@ import android.app.Service
 import com.github.kr328.clash.common.constants.Intents
 import com.github.kr328.clash.common.log.Log
 import com.github.kr328.clash.core.Clash
+import com.github.kr328.clash.service.ProfileProcessor
 import com.github.kr328.clash.service.StatusProvider
 import com.github.kr328.clash.service.data.ImportedDao
 import com.github.kr328.clash.service.data.SelectionDao
 import com.github.kr328.clash.service.store.ServiceStore
-import com.github.kr328.clash.service.util.importedDir
 import com.github.kr328.clash.service.util.sendProfileLoaded
+import com.github.kr328.clash.service.util.sendProfileUpdateFailed
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.selects.select
 import java.util.*
@@ -50,14 +51,20 @@ class ConfigurationModule(service: Service) : Module<ConfigurationModule.LoadExc
                 if (current == loaded && changed != null && changed != loaded)
                     continue
 
-                loaded = current
-
                 val active = ImportedDao().queryByUUID(current)
                     ?: throw NullPointerException("No profile selected")
 
-                Clash.setAgeSecretKey(active.ageSecretKey?.takeIf { it.isNotBlank() })
-
-                Clash.load(service.importedDir.resolve(active.uuid.toString())).await()
+                try {
+                    ProfileProcessor.load(service, active)
+                } catch (e: Exception) {
+                    val previous = loaded ?: throw e
+                    val reason = "${active.name} · ${e.message ?: "Load failed"}"
+                    ProfileProcessor.restoreAfterFailedSwitch(service, current, previous)
+                    Log.w(reason, e)
+                    service.sendProfileUpdateFailed(current, reason)
+                    continue
+                }
+                loaded = current
 
                 val remove = SelectionDao().querySelections(active.uuid)
                     .filterNot { Clash.patchSelector(it.proxy, it.selected) }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extension_global_yaml">グローバル拡張設定</string>
+    <string name="extension_global_js">グローバル拡張スクリプト</string>
+    <string name="extension_subscription_yaml">サブスクリプション拡張設定</string>
+    <string name="extension_subscription_js">サブスクリプション拡張スクリプト</string>
+    <string name="extension_yaml_help">YAML 形式で設定をマージします。</string>
+    <string name="extension_js_help">JavaScript：function main(config, profileName) { return config; }</string>
+    <string name="extension_precedence_hint">アプリが管理する設定が優先されます。空欄にすると無効になります。</string>
+    <string name="extension_load_error">拡張を読み込めませんでした：%1$s</string>
+    <string name="extension_save_error">拡張を保存できませんでした：%1$s</string>
+    <string name="extension_too_long">UTF-16 コード単位で 131,072 以内にしてください。</string>
+    <string name="extension_existing_hint">保存すると、このプロファイルにすぐに適用されます。</string>
+    <string name="extension_draft_hint">拡張は下書きと一緒に確定または破棄されます。</string>
+    <string name="extension_imported">拡張をインポートしました</string>
+    <string name="extension_import_error">インポートできませんでした：%1$s</string>
+    <string name="extension_export_error">エクスポートできませんでした：%1$s</string>
+    <string name="extension_invalid_utf8">拡張は有効な UTF-8 テキストである必要があります。</string>
+    <string name="view_effective_subscription">最終的なサブスクリプションの内容を表示</string>
+    <string name="no_yaml_viewer">YAML ファイルを開くにはテキストビューアーをインストールしてください。</string>
+</resources>

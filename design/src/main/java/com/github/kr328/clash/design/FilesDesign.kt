@@ -32,12 +32,6 @@ class FilesDesign(context: Context) : Design<FilesDesign.Request>(context) {
     override val root: View
         get() = binding.root
 
-    var configurationEditable: Boolean
-        get() = binding.configurationEditable
-        set(value) {
-            binding.configurationEditable = value
-        }
-
     suspend fun swapFiles(files: List<File>, currentInBaseDir: Boolean) {
         withContext(Dispatchers.Main) {
             adapter.swapDataSet(adapter::files, files)
@@ -115,7 +109,6 @@ class FilesDesign(context: Context) : Design<FilesDesign.Request>(context) {
         binding.self = dialog
         binding.file = file
         binding.currentInBase = this.binding.currentInBaseDir
-        binding.configurationEditable = this.binding.configurationEditable
 
         dialog.setContentView(binding.root)
         dialog.show()

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extension_global_yaml">全局拓展配置</string>
+    <string name="extension_global_js">全局扩展脚本</string>
+    <string name="extension_subscription_yaml">订阅扩展配置</string>
+    <string name="extension_subscription_js">订阅扩展脚本</string>
+    <string name="extension_yaml_help">使用 YAML 合并配置。</string>
+    <string name="extension_js_help">JavaScript：function main(config, profileName) { return config; }</string>
+    <string name="extension_precedence_hint">应用管理的设置优先。留空以禁用。</string>
+    <string name="extension_load_error">无法读取扩展：%1$s</string>
+    <string name="extension_save_error">无法保存扩展：%1$s</string>
+    <string name="extension_too_long">最多可输入 131,072 个 UTF-16 代码单元。</string>
+    <string name="extension_existing_hint">保存后立即应用到此配置。</string>
+    <string name="extension_draft_hint">扩展将随草稿一起提交或丢弃。</string>
+    <string name="extension_imported">扩展已导入</string>
+    <string name="extension_import_error">导入失败：%1$s</string>
+    <string name="extension_export_error">导出失败：%1$s</string>
+    <string name="extension_invalid_utf8">扩展必须是有效的 UTF-8 文本。</string>
+    <string name="view_effective_subscription">查看最终订阅内容</string>
+    <string name="no_yaml_viewer">请安装可打开 YAML 文件的文本查看器。</string>
+</resources>

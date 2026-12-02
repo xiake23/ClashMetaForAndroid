@@ -29,7 +29,7 @@ func logDns(cfg *config.RawConfig) {
 	}
 }
 
-func UnmarshalAndPatch(profilePath string) (*config.RawConfig, error) {
+func UnmarshalAndPatch(profilePath string, extensions Extensions) (*config.RawConfig, error) {
 	configPath := P.Join(profilePath, "config.yaml")
 
 	configData, err := os.ReadFile(configPath)
@@ -37,12 +37,16 @@ func UnmarshalAndPatch(profilePath string) (*config.RawConfig, error) {
 		return nil, err
 	}
 
-	rawConfig, err := config.UnmarshalRawConfig(configData)
+	overrides := []string{ReadOverride(OverrideSlotPersist), ReadOverride(OverrideSlotSession)}
+	rawConfig, err := enhanceConfig(configData, profilePath, extensions, overrides)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := process(rawConfig, profilePath); err != nil {
+	if err := patchProviders(rawConfig, profilePath); err != nil {
+		return nil, err
+	}
+	if err := validConfig(rawConfig, profilePath); err != nil {
 		return nil, err
 	}
 
@@ -58,8 +62,8 @@ func Parse(rawConfig *config.RawConfig) (*config.Config, error) {
 	return cfg, nil
 }
 
-func Load(path string) error {
-	rawCfg, err := UnmarshalAndPatch(path)
+func Load(path string, extensions Extensions, appliedYaml string) error {
+	rawCfg, cfg, err := prepareConfig(path, extensions, appliedYaml)
 	if err != nil {
 		log.Errorln("Load %s: %s", path, err.Error())
 
@@ -67,13 +71,6 @@ func Load(path string) error {
 	}
 
 	logDns(rawCfg)
-
-	cfg, err := Parse(rawCfg)
-	if err != nil {
-		log.Errorln("Load %s: %s", path, err.Error())
-
-		return err
-	}
 
 	// like hub.Parse()
 	hub.ApplyConfig(cfg)

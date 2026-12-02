@@ -17,4 +17,6 @@ interface IProfileManager {
     suspend fun queryAll(): List<Profile>
     suspend fun queryActive(): Profile?
     suspend fun setActive(profile: Profile)
+    suspend fun readExtension(uuid: UUID?, script: Boolean): String
+    suspend fun saveExtension(uuid: UUID?, script: Boolean, content: String)
 }

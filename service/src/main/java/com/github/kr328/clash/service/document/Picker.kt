@@ -21,7 +21,7 @@ class Picker(private val context: Context) {
         }
 
         if (path.scope == null) {
-            return listOf(Path.Scope.Configuration, Path.Scope.Providers).map {
+            return Path.Scope.values().map {
                 pick(path.copy(scope = it), false)
             }
         }
@@ -48,12 +48,29 @@ class Picker(private val context: Context) {
             )
         }
 
+        if (path.scope == Path.Scope.EffectiveYaml && writable)
+            throw FileNotFoundException("effective configuration is read-only")
+
         if (writable) {
             cloneToPending(path.uuid)
         }
 
         val imported = ImportedDao().queryByUUID(path.uuid)
         val pending = PendingDao().queryByUUID(path.uuid)
+
+        if (path.scope == Path.Scope.EffectiveYaml) {
+            if (pending == null && imported == null)
+                throw FileNotFoundException("profile not found")
+
+            return VirtualDocument(
+                id = Paths.EFFECTIVE_YAML_ID,
+                name = context.getString(R.string.view_effective_yaml),
+                mimeType = "text/plain",
+                size = null,
+                updatedAt = null,
+                flags = emptySet(),
+            )
+        }
 
         if (path.scope == null) {
             if (writable)

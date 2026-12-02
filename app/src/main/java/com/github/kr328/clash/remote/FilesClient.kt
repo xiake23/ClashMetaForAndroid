@@ -3,6 +3,8 @@
 package com.github.kr328.clash.remote
 
 import android.content.Context
+import android.content.Intent
+import com.github.kr328.clash.common.util.grantPermissions
 import android.net.Uri
 import com.github.kr328.clash.common.constants.Authorities
 import com.github.kr328.clash.design.model.File
@@ -21,6 +23,7 @@ class FilesClient(private val context: Context) {
             val sizeIndex = cursor.getColumnIndex(DC.Document.COLUMN_SIZE)
             val lastModified = cursor.getColumnIndex(DC.Document.COLUMN_LAST_MODIFIED)
             val mimeTypeIndex = cursor.getColumnIndex(DC.Document.COLUMN_MIME_TYPE)
+            val flagsIndex = cursor.getColumnIndexOrThrow(DC.Document.COLUMN_FLAGS)
 
             cursor.moveToFirst()
 
@@ -28,9 +31,10 @@ class FilesClient(private val context: Context) {
                 File(
                     id = cursor.getString(idIndex),
                     name = cursor.getString(nameIndex),
-                    size = cursor.getLong(sizeIndex),
+                    size = if (cursor.isNull(sizeIndex)) -1L else cursor.getLong(sizeIndex),
                     lastModified = cursor.getLong(lastModified),
                     isDirectory = cursor.getString(mimeTypeIndex) == DC.Document.MIME_TYPE_DIR,
+                    writable = cursor.getInt(flagsIndex) and DC.Document.FLAG_SUPPORTS_WRITE != 0,
                 ).also {
                     cursor.moveToNext()
                 }
@@ -78,6 +82,10 @@ class FilesClient(private val context: Context) {
         context.contentResolver.copyContentTo(source, target)
     }
 
+    fun viewIntent(documentId: String, writable: Boolean = false): Intent =
+        Intent(Intent.ACTION_VIEW).setDataAndType(buildDocumentUri(documentId), "text/plain")
+            .grantPermissions(write = writable)
+
     fun buildDocumentUri(documentId: String): Uri {
         return DC.buildDocumentUri(Authorities.FILES_PROVIDER, documentId)
     }
@@ -89,6 +97,7 @@ class FilesClient(private val context: Context) {
             DC.Document.COLUMN_SIZE,
             DC.Document.COLUMN_LAST_MODIFIED,
             DC.Document.COLUMN_MIME_TYPE,
+            DC.Document.COLUMN_FLAGS,
         )
     }
 }

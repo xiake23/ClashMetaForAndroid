@@ -52,6 +52,17 @@ class FilesProvider : DocumentsProvider() {
         return runBlocking {
             val path = Paths.resolve(documentId ?: "/")
 
+            if (path.scope == Path.Scope.EffectiveYaml) {
+                if (mode != "r") throw FileNotFoundException("effective configuration is read-only")
+                signal?.throwIfCanceled()
+                val file = ProfileProcessor.openEffectiveYaml(context!!, checkNotNull(path.uuid))
+                if (signal?.isCanceled == true) {
+                    file.close()
+                    signal.throwIfCanceled()
+                }
+                return@runBlocking file
+            }
+
             val document = picker.pick(path, mode?.requestWrite ?: true)
 
             require(document is FileDocument) {

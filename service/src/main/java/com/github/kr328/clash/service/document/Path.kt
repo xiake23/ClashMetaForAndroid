@@ -8,7 +8,7 @@ data class Path(
     val relative: List<String>?
 ) {
     enum class Scope {
-        Configuration, Providers
+        Configuration, Providers, EffectiveYaml
     }
 
     override fun toString(): String {
@@ -20,6 +20,7 @@ data class Path(
 
         val sc = when (scope) {
             Scope.Configuration -> Paths.CONFIGURATION_ID
+            Scope.EffectiveYaml -> Paths.EFFECTIVE_YAML_ID
             Scope.Providers -> Paths.PROVIDERS_ID
         }
 

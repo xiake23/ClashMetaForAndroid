@@ -60,6 +60,9 @@ class PropertiesActivity : BaseActivity<PropertiesDesign>() {
                         PropertiesDesign.Request.BrowseFiles -> {
                             startActivity(FilesActivity::class.intent.setUUID(uuid))
                         }
+                        is PropertiesDesign.Request.EditExtension -> {
+                            manageExtension(design, uuid, it.script)
+                        }
                         PropertiesDesign.Request.Commit -> {
                             design.verifyAndCommit()
                         }

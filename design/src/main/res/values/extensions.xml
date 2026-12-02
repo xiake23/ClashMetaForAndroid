@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extension_global_yaml">Global extension configuration</string>
+    <string name="extension_global_js">Global extension script</string>
+    <string name="extension_subscription_yaml">Subscription extension configuration</string>
+    <string name="extension_subscription_js">Subscription extension script</string>
+    <string name="extension_yaml_help">Merge settings in YAML.</string>
+    <string name="extension_js_help">JavaScript: function main(config, profileName) { return config; }</string>
+    <string name="extension_precedence_hint">App-managed settings take precedence. Leave blank to disable.</string>
+    <string name="extension_load_error">Could not load the extension: %1$s</string>
+    <string name="extension_save_error">Could not save the extension: %1$s</string>
+    <string name="extension_too_long">Use at most 131,072 UTF-16 code units.</string>
+    <string name="extension_existing_hint">Saving applies immediately to this profile.</string>
+    <string name="extension_draft_hint">Saved with this draft until you commit or discard the profile.</string>
+    <string name="extension_imported">Extension imported</string>
+    <string name="extension_import_error">Import failed: %1$s</string>
+    <string name="extension_export_error">Export failed: %1$s</string>
+    <string name="extension_invalid_utf8">The extension must be valid UTF-8 text.</string>
+    <string name="view_effective_subscription">View final subscription content</string>
+    <string name="no_yaml_viewer">Install a text viewer to open the YAML file.</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extension_global_yaml">全域擴展配置</string>
+    <string name="extension_global_js">全域擴展腳本</string>
+    <string name="extension_subscription_yaml">訂閱擴展配置</string>
+    <string name="extension_subscription_js">訂閱擴展腳本</string>
+    <string name="extension_yaml_help">使用 YAML 合併配置。</string>
+    <string name="extension_js_help">JavaScript：function main(config, profileName) { return config; }</string>
+    <string name="extension_precedence_hint">應用程式管理的設定優先。留空即可停用。</string>
+    <string name="extension_load_error">無法讀取擴充內容：%1$s</string>
+    <string name="extension_save_error">無法儲存擴充內容：%1$s</string>
+    <string name="extension_too_long">最多可輸入 131,072 個 UTF-16 碼元。</string>
+    <string name="extension_existing_hint">儲存後立即套用至此設定檔。</string>
+    <string name="extension_draft_hint">擴充內容將隨草稿一起提交或捨棄。</string>
+    <string name="extension_imported">已匯入擴展</string>
+    <string name="extension_import_error">匯入失敗：%1$s</string>
+    <string name="extension_export_error">匯出失敗：%1$s</string>
+    <string name="extension_invalid_utf8">擴展必須是有效的 UTF-8 文字。</string>
+    <string name="view_effective_subscription">查看最終訂閱內容</string>
+    <string name="no_yaml_viewer">請安裝可開啟 YAML 檔案的文字檢視器。</string>
+</resources>

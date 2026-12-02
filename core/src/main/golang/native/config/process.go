@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strings"
 
 	"github.com/dlclark/regexp2"
 
@@ -13,85 +12,58 @@ import (
 	"github.com/metacubex/mihomo/common/utils"
 	"github.com/metacubex/mihomo/config"
 	C "github.com/metacubex/mihomo/constant"
-	"github.com/metacubex/mihomo/log"
 )
 
-var processors = []processor{
-	patchExternalController, // must before patchOverride, so we only apply ExternalController in Override settings
-	patchOverride,
-	patchGeneral,
-	patchProfile,
-	patchDns,
-	patchTun,
-	patchListeners,
-	patchProviders,
-	validConfig,
-}
-
-type processor func(cfg *config.RawConfig, profileDir string) error
-
-func patchOverride(cfg *config.RawConfig, _ string) error {
-	if err := json.NewDecoder(strings.NewReader(ReadOverride(OverrideSlotPersist))).Decode(cfg); err != nil {
-		log.Warnln("Apply persist override: %s", err.Error())
-	}
-	if err := json.NewDecoder(strings.NewReader(ReadOverride(OverrideSlotSession))).Decode(cfg); err != nil {
-		log.Warnln("Apply session override: %s", err.Error())
-	}
-
-	return nil
-}
-
-func patchExternalController(cfg *config.RawConfig, _ string) error {
-	cfg.ExternalController = ""
-	cfg.ExternalControllerTLS = ""
-
-	return nil
-}
-
-func patchGeneral(cfg *config.RawConfig, profileDir string) error {
+func patchPlatform(cfg *config.RawConfig, profileDir string, overrides []string) {
 	cfg.Interface = ""
 	cfg.RoutingMark = 0
 	if cfg.ExternalController != "" || cfg.ExternalControllerTLS != "" {
 		cfg.ExternalUI = profileDir + "/ui"
 	}
 
-	return nil
-}
-
-func patchProfile(cfg *config.RawConfig, _ string) error {
 	cfg.Profile.StoreSelected = false
 	cfg.Profile.StoreFakeIP = true
 
-	return nil
-}
-
-func patchDns(cfg *config.RawConfig, _ string) error {
-	if !cfg.DNS.Enable {
-		cfg.DNS = config.DefaultRawConfig().DNS
-		cfg.DNS.Enable = true
-		cfg.DNS.NameServer = defaultNameServers
-		cfg.DNS.EnhancedMode = C.DNSFakeIP
-		cfg.DNS.FakeIPRange = defaultFakeIPRange
-		cfg.DNS.FakeIPFilter = defaultFakeIPFilter
-
-		cfg.ClashForAndroid.AppendSystemDNS = true
-	}
-
-	if cfg.ClashForAndroid.AppendSystemDNS {
-		cfg.DNS.NameServer = append(cfg.DNS.NameServer, "system://")
-	}
-
-	return nil
-}
-
-func patchTun(cfg *config.RawConfig, _ string) error {
 	cfg.Tun.Enable = false
 	cfg.Tun.AutoRoute = false
 	cfg.Tun.AutoDetectInterface = false
-	return nil
+	patchListeners(cfg)
+	patchDns(cfg, overrides)
 }
 
-func patchListeners(cfg *config.RawConfig, _ string) error {
+func patchDns(cfg *config.RawConfig, overrides []string) {
+	if !cfg.DNS.Enable {
+		cfg.DNS = config.DefaultRawConfig().DNS
+		cfg.DNS.NameServer = append([]string(nil), defaultNameServers...)
+		cfg.DNS.EnhancedMode = C.DNSFakeIP
+		cfg.DNS.FakeIPRange = defaultFakeIPRange
+		cfg.DNS.FakeIPFilter = append([]string(nil), defaultFakeIPFilter...)
+
+		cfg.ClashForAndroid.AppendSystemDNS = true
+		// Android needs working DNS even when the subscription disables it.
+		// Apply explicit app values on top of the fallback before enabling DNS.
+		for _, source := range overrides {
+			settings := struct {
+				DNS *config.RawDNS             `json:"dns"`
+				App *config.RawClashForAndroid `json:"clash-for-android"`
+			}{&cfg.DNS, &cfg.ClashForAndroid}
+			_ = json.Unmarshal([]byte(source), &settings)
+		}
+		cfg.DNS.Enable = true
+	}
+
+	if cfg.ClashForAndroid.AppendSystemDNS {
+		for _, server := range cfg.DNS.NameServer {
+			if server == "system://" {
+				return
+			}
+		}
+
+		cfg.DNS.NameServer = append(cfg.DNS.NameServer, "system://")
+	}
+}
+
+func patchListeners(cfg *config.RawConfig) {
 	newListeners := make([]map[string]any, 0, len(cfg.Listeners))
 	for _, mapping := range cfg.Listeners {
 		if proxyType, existType := mapping["type"].(string); existType {
@@ -103,7 +75,6 @@ func patchListeners(cfg *config.RawConfig, _ string) error {
 		newListeners = append(newListeners, mapping)
 	}
 	cfg.Listeners = newListeners
-	return nil
 }
 
 func patchProviders(cfg *config.RawConfig, profileDir string) error {
@@ -129,16 +100,6 @@ func validConfig(cfg *config.RawConfig, _ string) error {
 
 	if _, err := regexp2.Compile(cfg.ClashForAndroid.UiSubtitlePattern, 0); err != nil {
 		return fmt.Errorf("compile ui-subtitle-pattern: %s", err.Error())
-	}
-
-	return nil
-}
-
-func process(cfg *config.RawConfig, profileDir string) error {
-	for _, p := range processors {
-		if err := p(cfg, profileDir); err != nil {
-			return err
-		}
 	}
 
 	return nil

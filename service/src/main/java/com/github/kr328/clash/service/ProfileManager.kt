@@ -81,9 +81,14 @@ class ProfileManager(private val context: Context) : IProfileManager,
             ageSecretKey = imported.ageSecretKey
         )
 
-        cloneImportedFiles(uuid, newUUID)
-
-        PendingDao().insert(pending)
+        try {
+            cloneImportedFiles(uuid, newUUID)
+            ProfileProcessor.copyExtensions(context, uuid, newUUID)
+            PendingDao().insert(pending)
+        } catch (e: Exception) {
+            ProfileProcessor.release(context, newUUID)
+            throw e
+        }
 
         return newUUID
     }
@@ -174,6 +179,12 @@ class ProfileManager(private val context: Context) : IProfileManager,
     override suspend fun setActive(profile: Profile) {
         ProfileProcessor.active(context, profile.uuid)
     }
+
+    override suspend fun readExtension(uuid: UUID?, script: Boolean) =
+        ProfileProcessor.readExtension(context, uuid, script)
+
+    override suspend fun saveExtension(uuid: UUID?, script: Boolean, content: String) =
+        ProfileProcessor.saveExtension(context, uuid, script, content)
 
     private suspend fun resolveProfile(uuid: UUID): Profile? {
         val imported = ImportedDao().queryByUUID(uuid)
