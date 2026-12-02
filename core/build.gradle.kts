@@ -1,6 +1,7 @@
 import android.databinding.tool.ext.capitalizeUS
 import com.github.kr328.golang.GolangBuildTask
 import com.github.kr328.golang.GolangPlugin
+import java.io.ByteArrayOutputStream
 
 plugins {
     kotlin("android")
@@ -10,6 +11,26 @@ plugins {
 }
 
 val golangSource = file("src/main/golang/native")
+val mihomoSource = file("src/foss/golang/clash")
+val rejectBufferPatch = file("src/foss/patches/mihomo-release-rejected-buffers.patch")
+
+// Remove once the pinned mihomo revision releases owned buffers on rejected writes.
+val patchMihomoReject by tasks.registering {
+    doLast {
+        val alreadyApplied = exec {
+            workingDir(mihomoSource)
+            commandLine("git", "apply", "--reverse", "--check", rejectBufferPatch.absolutePath)
+            isIgnoreExitValue = true
+            errorOutput = ByteArrayOutputStream()
+        }.exitValue == 0
+        if (!alreadyApplied) {
+            exec {
+                workingDir(mihomoSource)
+                commandLine("git", "apply", rejectBufferPatch.absolutePath)
+            }
+        }
+    }
+}
 
 golang {
     sourceSets {
@@ -58,6 +79,9 @@ dependencies {
 
 afterEvaluate {
     tasks.withType(GolangBuildTask::class.java).forEach {
+        it.dependsOn(patchMihomoReject)
+        it.inputs.file(rejectBufferPatch)
+        it.inputs.file(mihomoSource.resolve("adapter/outbound/reject.go"))
         it.inputs.dir(golangSource)
     }
 }
