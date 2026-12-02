@@ -70,8 +70,8 @@ class AppSettingsDesign(
                 value = uiStore::hideAppIcon,
                 icon = R.drawable.ic_baseline_hide,
                 title = R.string.hide_app_icon_title,
-                summary = R.string.hide_app_icon_desc,
             ) {
+                summary = context.getString(R.string.hide_app_icon_desc, context.getString(R.string.dialer_code))
                 listener = OnChangedListener {
                     onHideIconChange(uiStore::hideAppIcon.get())
                 }
